@@ -1,25 +1,89 @@
 # SHADOW 👁️
-
 ### Intelligent Threat Pattern Detection System
 
-SHADOW is an AI-powered video-analysis project intended to identify potentially concerning behavioural patterns and support timely review. It is a decision-support tool, not a substitute for emergency services or human judgement.
+**SHADOW** is a women’s safety-focused, AI-assisted video analysis project. Its goal is to help identify potentially concerning activity patterns in video footage and bring them to a human reviewer’s attention.
 
-## Project status
+The project is being developed as a **decision-support system**. AI-generated detections or risk scores must never be treated as proof of intent or as a replacement for human judgement or emergency services.
 
-The repository currently contains an initial FastAPI backend scaffold and a basic SQLAlchemy detection model. Video ingestion, computer-vision inference, tracking, frontend integration, and production deployment are not implemented yet.
+---
 
-## Current backend stack
+## 🎯 Project vision
 
-| Component | Technology |
+Build a privacy-conscious video analysis platform that can:
+
+- Analyse uploaded video footage.
+- Detect and track people across video frames.
+- Identify activity patterns that may require attention.
+- Present explainable alerts for human review.
+- Maintain a record of reviewed incidents.
+
+These are the project goals; most of the video-analysis workflow is still under development.
+
+## 🚧 Current development status
+
+The repository currently includes an initial FastAPI backend scaffold.
+
+| Component | Current status |
 |---|---|
-| API | FastAPI |
-| Database layer | SQLAlchemy |
-| Database | PostgreSQL |
-| Runtime | Python |
-| Input (planned) | Uploaded video |
-| Detection (planned) | YOLO + object tracking |
+| FastAPI application | ✅ Initial setup complete |
+| Health and project-info routes | ✅ Available |
+| SQLAlchemy detection model | ✅ Basic model defined |
+| Environment-based database configuration | ✅ Configured |
+| PostgreSQL connection and migrations | 🛠️ Pending |
+| Video upload API | 🛠️ Planned |
+| YOLO person detection | 🛠️ Planned |
+| ByteTrack / DeepSORT tracking | 🛠️ Planned |
+| Behaviour and risk analysis | 🛠️ Planned |
+| React dashboard | 🛠️ Planned |
+| Automated tests and deployment | 🛠️ Pending |
 
-## Repository structure
+**Important:** There is no working video-upload, object-detection, tracking, or risk-scoring pipeline in the current code yet. The database model is defined, but database migrations/table initialization are not implemented.
+
+## 🧰 Planned technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React.js, Tailwind CSS |
+| Backend API | Python, FastAPI |
+| Database / ORM | PostgreSQL, SQLAlchemy |
+| Person detection | YOLO |
+| Object tracking | ByteTrack or DeepSORT |
+| Data visualisation | Recharts |
+
+The table describes the intended stack. Only the backend scaffold and its current dependencies are present in this repository today.
+
+## 🏗️ Planned system flow
+
+```text
+Video Upload
+     |
+     v
+FastAPI Backend
+     |
+     v
+Video Processing
+     |
+     v
+Person Detection (YOLO)
+     |
+     v
+Object Tracking
+(ByteTrack / DeepSORT)
+     |
+     v
+Behaviour Pattern Analysis
+     |
+     v
+Explainable Alert
+     |
+     v
+Human Review Dashboard
+     |
+     v
+Incident Record (PostgreSQL)
+```
+
+## 📁 Repository structure
 
 ```text
 SHADOW/
@@ -37,80 +101,128 @@ SHADOW/
 └── README.md
 ```
 
-## Run the backend locally
+## ⚙️ Run the backend locally
 
-Requirements: Python 3.10+ and a running PostgreSQL instance.
+### Prerequisites
 
-1. Open a terminal in the repository and enter the backend folder:
+- Python 3.10 or later
+- PostgreSQL
+- Git
 
-   ```bash
-   cd backend
-   ```
+### 1. Clone the repository
 
-2. Create and activate a virtual environment:
+```bash
+git clone https://github.com/pandeyji0070/SHADOW.git
+cd SHADOW/backend
+```
 
-   **Windows (PowerShell):**
-   ```powershell
-   py -m venv .venv
-   .venv\Scripts\Activate.ps1
-   ```
+### 2. Create and activate a virtual environment
 
-   **macOS / Linux:**
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+**Windows (PowerShell):**
 
-3. Install dependencies:
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+**macOS / Linux:**
 
-4. Create your local environment file:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-   **Windows (PowerShell):**
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+### 3. Install dependencies
 
-   **macOS / Linux:**
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+pip install -r requirements.txt
+```
 
-5. Edit `.env` and set `DATABASE_URL` to your PostgreSQL connection string. Example format:
+### 4. Configure environment variables
 
-   ```text
-   DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/shadow_db
-   ```
+Create a local `.env` file from the example:
 
-   Create the `shadow_db` database in PostgreSQL before connecting. Never commit your real `.env` file or credentials.
+**Windows (PowerShell):**
 
-6. Start the API:
+```powershell
+Copy-Item .env.example .env
+```
 
-   ```bash
-   uvicorn app.main:app --reload
-   ```
+**macOS / Linux:**
 
-Open the interactive API documentation at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The current scaffold exposes `/`, `/health`, and `/api/info`.
+```bash
+cp .env.example .env
+```
 
-## Development roadmap
+Open `.env` and set your PostgreSQL connection string:
 
-- [x] Initial FastAPI backend scaffold
-- [x] SQLAlchemy detection model scaffold
-- [x] Environment-based database configuration
-- [ ] Database migrations and connectivity checks
-- [ ] Video upload and validation API
-- [ ] YOLO detection and object-tracking pipeline
-- [ ] Explainable event/risk scoring and human review workflow
-- [ ] Frontend-backend integration
-- [ ] Automated tests and deployment
+```env
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/shadow_db
+```
 
-## Safety and responsible use
+Replace `YOUR_PASSWORD` with your local PostgreSQL password and make sure the `shadow_db` database exists before adding database-backed functionality.
 
-Detection output can be uncertain and may produce false positives or false negatives. SHADOW should communicate uncertainty, retain appropriate human review, and avoid treating model scores as proof that a person intends harm. Video, identity, and incident data must be handled with access controls, retention limits, and applicable privacy requirements.
+**Security:** Never commit your real `.env` file, passwords, API keys, or other secrets. The repository's `.gitignore` already excludes `.env`.
 
-## License
+### 5. Start the API
 
-MIT License. See [LICENSE](LICENSE).
+Run this command from the `backend` directory:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+The backend will be available at:
+
+- API root: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- Interactive API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+
+## 🔌 Available API routes
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Basic backend status |
+| GET | `/health` | Health-check response |
+| GET | `/api/info` | Project name, version, and status |
+
+These are the only application routes currently implemented. Video upload and detection routes will be added in later development stages.
+
+## 🗺️ Roadmap
+
+- [x] Initialise the FastAPI backend
+- [x] Add the initial SQLAlchemy detection model
+- [x] Move database configuration to environment variables
+- [ ] Add PostgreSQL connectivity checks and migrations
+- [ ] Build a secure video-upload and validation API
+- [ ] Integrate YOLO for person detection
+- [ ] Integrate ByteTrack / DeepSORT for object tracking
+- [ ] Develop explainable activity-pattern analysis
+- [ ] Add human review and incident-management workflows
+- [ ] Build the React dashboard
+- [ ] Add automated tests and deployment configuration
+
+## 🔐 Safety, privacy and responsible AI
+
+SHADOW is intended to support human review, not make definitive accusations or autonomous decisions.
+
+- Detection systems can produce false positives and false negatives.
+- A model score is an indicator for review, not proof that someone intends harm.
+- Keep a human reviewer involved before an alert is treated as an incident.
+- Restrict access to uploaded footage and incident records.
+- Define retention and deletion policies for video and personal data.
+- Follow applicable privacy, data-protection, and surveillance laws.
+
+## 🤝 Contributing
+
+Suggestions, bug reports, and contributions are welcome. Please open an issue to discuss a significant feature or architectural change before submitting a pull request.
+
+## 📄 License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+---
+
+<p align="center">
+  <b>SHADOW — Building safer spaces through responsible AI.</b>
+</p>
