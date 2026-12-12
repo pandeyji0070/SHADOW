@@ -1,14 +1,20 @@
 import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from pathlib import Path
 
-# Configure PostgreSQL through DATABASE_URL instead of committing credentials.
-# Example:
-# DATABASE_URL=postgresql://postgres:password@localhost:5432/shadow_db
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://postgres:password@localhost:5432/shadow_db",
-)
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+# Load backend/.env regardless of the directory used to start Uvicorn.
+ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+load_dotenv(dotenv_path=ENV_FILE)
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is not set. Copy backend/.env.example to backend/.env "
+        "and configure your PostgreSQL connection string."
+    )
 
 engine = create_engine(
     DATABASE_URL,
