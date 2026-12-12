@@ -1,16 +1,13 @@
 <div align="center">
 
-# SHADOW 👁️
-### Intelligent Threat Pattern Detection System
-
-**A responsible-AI approach to video-based safety monitoring.**
+<img src="assets/shadow-banner.svg" alt="SHADOW — Intelligent Threat Pattern Detection System" width="100%" />
 
 [![Project Status](https://img.shields.io/badge/status-early%20development-orange?style=for-the-badge)](https://github.com/pandeyji0070/SHADOW)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-*Building safer spaces through responsible AI.*
+*Safer spaces. Smarter awareness. Responsible AI.*
 
 </div>
 
@@ -57,17 +54,9 @@ These are intended capabilities. They are not all implemented in the current rep
 
 The following diagram shows the **planned workflow**, not a currently operational pipeline.
 
-```mermaid
-flowchart TD
-    A[Video input] --> B[Secure upload API]
-    B --> C[Frame extraction]
-    C --> D[Person detection - YOLO]
-    D --> E[Object tracking - ByteTrack / DeepSORT]
-    E --> F[Activity-pattern analysis]
-    F --> G[Explainable event for review]
-    G --> H[Human review dashboard]
-    H --> I[(Incident records - PostgreSQL)]
-```
+<p align="center">
+  <img src="assets/shadow-architecture.svg" alt="Planned SHADOW system architecture, from video input through detection and tracking to human review and PostgreSQL incident records" width="100%" />
+</p>
 
 ## 🧰 Technology stack
 
