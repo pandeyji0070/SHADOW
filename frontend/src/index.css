@@ -1,0 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #edf0fa;
+  background: #090b13;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; background: #090b13; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+::selection { color: #fff; background: rgba(150, 113, 247, .42); }
+
+.display-font { font-family: "Space Grotesk", sans-serif; }
+.glass-panel {
+  background: linear-gradient(145deg, rgba(23, 28, 45, .94), rgba(15, 19, 32, .96));
+  border: 1px solid rgba(142, 154, 190, .13);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .17);
+}
+.grid-glow {
+  background-image: linear-gradient(rgba(143, 122, 203, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143, 122, 203, .035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.soft-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.soft-scrollbar::-webkit-scrollbar-thumb { background: #303750; border-radius: 20px; }
+.nav-item { transition: background .18s ease, color .18s ease, border-color .18s ease; }
+.nav-item.active {
+  color: #f4efff;
+  background: linear-gradient(90deg, rgba(142, 103, 239, .2), rgba(142, 103, 239, .06));
+  border-color: rgba(166, 133, 255, .28);
+}
+.stat-orb { box-shadow: 0 0 28px rgba(150, 113, 247, .13); }
+@keyframes pulse-ring { 0% { transform: scale(.82); opacity: .8; } 100% { transform: scale(1.55); opacity: 0; } }
+.pulse-ring { animation: pulse-ring 1.8s ease-out infinite; }
