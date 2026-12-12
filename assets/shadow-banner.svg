@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="420" viewBox="0 0 1600 420" role="img" aria-labelledby="title desc">
+<title id="title">SHADOW — Intelligent Threat Pattern Detection System</title>
+<desc id="desc">Dark futuristic banner with a shield and eye symbol, abstract city skyline, video-analysis frame marks, and the SHADOW project title.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080b18"/><stop offset=".55" stop-color="#11152b"/><stop offset="1" stop-color="#1b1034"/></linearGradient>
+<linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b58cff"/><stop offset="1" stop-color="#7546e8"/></linearGradient>
+<linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#54d9ef" stop-opacity="0"/><stop offset=".5" stop-color="#54d9ef" stop-opacity=".55"/><stop offset="1" stop-color="#54d9ef" stop-opacity="0"/></linearGradient>
+<pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#8d83c7" stroke-opacity=".09" stroke-width="1"/></pattern>
+<filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1600" height="420" rx="28" fill="url(#bg)"/><rect width="1600" height="420" rx="28" fill="url(#grid)"/>
+<ellipse cx="320" cy="215" rx="360" ry="260" fill="#6c42cf" opacity=".22" filter="url(#blur)"/><ellipse cx="1250" cy="120" rx="330" ry="220" fill="#4e43b9" opacity=".18" filter="url(#blur)"/>
+<g opacity=".8" fill="#111a32" stroke="#53618a" stroke-opacity=".5"><path d="M0 290h80v-94h62v94h32V170h66v120h42V222h55v68h36V188h83v102h35v-65h60v65h40v130H0z"/><path d="M0 320h620v100H0z" fill="#090e20" stroke="none"/></g>
+<g stroke="#70bde8" stroke-opacity=".34" stroke-width="2"><path d="M94 215v-47h36v47M190 210v-24h34v24M298 250v-42h28v42M395 225v-28h42v28M510 255v-45h32v45"/><path d="M0 300H620" stroke="url(#cyan)" stroke-width="3"/></g>
+<g fill="none" stroke="#9b82ff" stroke-width="5" opacity=".9"><path d="M172 85h52M172 85v52M506 85h-52M506 85v52M172 278h52M172 278v-52M506 278h-52M506 278v-52"/></g>
+<g transform="translate(690 95)"><path d="M88 0 164 28v82c0 77-53 117-76 130-23-13-76-53-76-130V28z" fill="#171331" stroke="url(#violet)" stroke-width="7"/><path d="M40 107q48-58 96 0-48 58-96 0z" fill="none" stroke="#e8dcff" stroke-width="7"/><circle cx="88" cy="107" r="17" fill="url(#violet)"/><circle cx="88" cy="107" r="7" fill="#101329"/><path d="M88 64v-18M88 168v-18" stroke="#8e6aff" stroke-width="3" stroke-linecap="round"/></g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif">
+<text x="890" y="174" font-size="92" font-weight="800" letter-spacing="3" fill="#ffffff">SHADOW</text>
+<rect x="894" y="199" width="5" height="76" rx="2" fill="url(#violet)"/>
+<text x="922" y="229" font-size="30" font-weight="600" fill="#e5ddff">Intelligent Threat Pattern</text>
+<text x="922" y="270" font-size="30" font-weight="600" fill="#e5ddff">Detection System</text>
+<text x="894" y="330" font-size="19" letter-spacing="2.2" fill="#9ba8c8">AI-ASSISTED VIDEO ANALYSIS • HUMAN OVERSIGHT • PRIVACY-AWARE DESIGN</text>
+<text x="894" y="370" font-size="16" letter-spacing="3" font-weight="700" fill="#ac8aff">PROJECT IN DEVELOPMENT</text>
+</g>
+<path d="M0 402C260 354 400 454 670 398s405-12 600 8 250-10 330-30" fill="none" stroke="#9262f6" stroke-opacity=".75" stroke-width="3"/><path d="M0 412C260 364 400 464 670 408s405-12 600 8 250-10 330-30" fill="none" stroke="#43d3e8" stroke-opacity=".38" stroke-width="1.5"/>
+</svg>
