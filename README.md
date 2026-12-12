@@ -70,7 +70,7 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | Object tracking | ByteTrack / DeepSORT | Maintain object tracks across frames |
 | Visualisation | Recharts | Display review and analysis data |
 
-*The table describes the intended stack. The current codebase contains the initial FastAPI backend and SQLAlchemy model scaffold; the computer-vision pipeline and frontend are not implemented yet.*
+*The repository now includes an early React dashboard UI preview. The computer-vision pipeline, database migrations, live incident data, and video-upload processing are not implemented yet.*
 
 ## 🚧 Current project status
 
@@ -85,7 +85,8 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | YOLO person detection | ⬜ Planned |
 | ByteTrack / DeepSORT tracking | ⬜ Planned |
 | Activity-pattern analysis | ⬜ Planned |
-| Human review dashboard | ⬜ Planned |
+| React dashboard interface | ✅ Initial UI preview (sample data) |
+| Live incident data and review actions | ⬜ Planned |
 | Automated tests and deployment | ⬜ Pending |
 
 **Current limitation:** There is no working video-upload, detection, tracking, or risk-analysis pipeline yet. Database table creation and migrations are also not wired into the application.
@@ -94,7 +95,7 @@ The following diagram shows the **planned workflow**, not a currently operationa
 
 ## 🚀 Getting started
 
-Follow these steps to run the current backend scaffold locally.
+Follow these steps to run the backend API and the early frontend dashboard locally.
 
 ### Prerequisites
 
@@ -176,6 +177,22 @@ The local API will be available at:
 
 The current health-check scaffold does not yet run video analysis.
 
+### Run the frontend dashboard
+
+Open a **second terminal** from the repository root:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local Vite address shown in the terminal (normally [http://localhost:5173](http://localhost:5173)).
+
+For the live API status indicator to work locally, keep the FastAPI server running on `http://127.0.0.1:8000`. The Vite development proxy forwards the `/health` request to that backend.
+
+The dashboard currently contains sample/illustrative metrics and incident rows. Video selection is a browser-only preview; upload, YOLO inference, tracking, and incident persistence are not connected yet.
+
 ## 🔌 Current API endpoints
 
 | Method | Endpoint | Description |
@@ -190,6 +207,9 @@ Use the interactive [Swagger UI](http://127.0.0.1:8000/docs) after starting the 
 
 ```text
 SHADOW/
+├── assets/
+│   ├── shadow-banner.svg
+│   └── shadow-architecture.svg
 ├── backend/
 │   ├── .env.example
 │   ├── requirements.txt
@@ -199,6 +219,17 @@ SHADOW/
 │       ├── main.py
 │       ├── models.py
 │       └── routes.py
+├── frontend/
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   ├── postcss.config.js
+│   ├── tailwind.config.js
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── index.css
+│       └── main.jsx
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -215,7 +246,8 @@ SHADOW/
 - [ ] Integrate ByteTrack / DeepSORT object tracking
 - [ ] Design explainable activity-pattern analysis
 - [ ] Add human review and incident-management workflows
-- [ ] Develop the React dashboard
+- [x] Build the initial React + Tailwind dashboard UI preview
+- [ ] Connect live incident data and video-upload APIs
 - [ ] Add automated tests, security checks and deployment configuration
 
 ## 🔐 Responsible AI, safety and privacy
