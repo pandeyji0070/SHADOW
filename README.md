@@ -1,68 +1,116 @@
-
 # SHADOW 👁️
 
-### AI-Powered Detection and Monitoring System
+### Intelligent Threat Pattern Detection System
 
-SHADOW is an AI-powered detection project focused on analyzing uploaded video input through multiple detection approaches.
+SHADOW is an AI-powered video-analysis project intended to identify potentially concerning behavioural patterns and support timely review. It is a decision-support tool, not a substitute for emergency services or human judgement.
 
-## 🚧 Project Status
+## Project status
 
-Currently under development.
+The repository currently contains an initial FastAPI backend scaffold and a basic SQLAlchemy detection model. Video ingestion, computer-vision inference, tracking, frontend integration, and production deployment are not implemented yet.
 
-## 🎯 Project Objectives
-
-- Build an intelligent detection system.
-- Support video upload as input.
-- Integrate multiple detection approaches.
-- Develop a scalable backend architecture.
-
-## 🛠️ Technology Stack
+## Current backend stack
 
 | Component | Technology |
 |---|---|
-| Backend | FastAPI |
+| API | FastAPI |
+| Database layer | SQLAlchemy |
 | Database | PostgreSQL |
-| Language | Python |
-| Input | Video Upload |
-| Detection | Multiple Approaches |
+| Runtime | Python |
+| Input (planned) | Uploaded video |
+| Detection (planned) | YOLO + object tracking |
 
-## 🏗️ Planned Architecture
-
-- Frontend Interface
-- FastAPI Backend
-- Detection Modules
-- PostgreSQL Database
-- Video Processing Pipeline
-
-## 📂 Project Structure
+## Repository structure
 
 ```text
 SHADOW/
-├── frontend/
 ├── backend/
-│   ├── app/
-│   ├── detection/
-│   ├── database/
-│   └── main.py
-├── docs/
-├── tests/
+│   ├── .env.example
+│   ├── requirements.txt
+│   └── app/
+│       ├── __init__.py
+│       ├── database.py
+│       ├── main.py
+│       ├── models.py
+│       └── routes.py
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
-## 🚀 Development Roadmap
+## Run the backend locally
 
-- [ ] Backend initialization
-- [ ] Database integration
-- [ ] Video upload API
-- [ ] Detection module integration
+Requirements: Python 3.10+ and a running PostgreSQL instance.
+
+1. Open a terminal in the repository and enter the backend folder:
+
+   ```bash
+   cd backend
+   ```
+
+2. Create and activate a virtual environment:
+
+   **Windows (PowerShell):**
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
+
+   **macOS / Linux:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Create your local environment file:
+
+   **Windows (PowerShell):**
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   **macOS / Linux:**
+   ```bash
+   cp .env.example .env
+   ```
+
+5. Edit `.env` and set `DATABASE_URL` to your PostgreSQL connection string. Example format:
+
+   ```text
+   DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/shadow_db
+   ```
+
+   Create the `shadow_db` database in PostgreSQL before connecting. Never commit your real `.env` file or credentials.
+
+6. Start the API:
+
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+
+Open the interactive API documentation at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The current scaffold exposes `/`, `/health`, and `/api/info`.
+
+## Development roadmap
+
+- [x] Initial FastAPI backend scaffold
+- [x] SQLAlchemy detection model scaffold
+- [x] Environment-based database configuration
+- [ ] Database migrations and connectivity checks
+- [ ] Video upload and validation API
+- [ ] YOLO detection and object-tracking pipeline
+- [ ] Explainable event/risk scoring and human review workflow
 - [ ] Frontend-backend integration
-- [ ] Testing and documentation
+- [ ] Automated tests and deployment
 
-## 🤝 Contributions
+## Safety and responsible use
 
-Contributions and suggestions are welcome.
+Detection output can be uncertain and may produce false positives or false negatives. SHADOW should communicate uncertainty, retain appropriate human review, and avoid treating model scores as proof that a person intends harm. Video, identity, and incident data must be handled with access controls, retention limits, and applicable privacy requirements.
 
-## 📜 License
+## License
 
-MIT License
+MIT License. See [LICENSE](LICENSE).
