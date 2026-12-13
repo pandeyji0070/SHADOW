@@ -80,7 +80,7 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | Home, health and project-info routes | ✅ Implemented |
 | SQLAlchemy detection model | ✅ Basic model defined |
 | Environment-based database configuration | ✅ Added |
-| Live PostgreSQL connection and migrations | ⏳ Pending |
+| PostgreSQL health connectivity and initial Alembic migration | ✅ Implemented |
 | Video upload and validation | ⬜ Planned |
 | YOLO person detection | ⬜ Planned |
 | ByteTrack / DeepSORT tracking | ⬜ Planned |
@@ -88,9 +88,9 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | React dashboard interface | ✅ Initial UI preview (sample data) |
 | Backend CI and health endpoint smoke check | ✅ Configured |
 | Live incident data and review actions | ⬜ Planned |
-| Automated tests, security checks and deployment | ⬜ Pending |
+| Automated test suite, security checks and deployment | ⬜ Pending |
 
-**Current limitation:** There is no working video-upload, detection, tracking, or risk-analysis pipeline yet. Database table creation and migrations are also not wired into the application.
+**Current limitation:** There is no working video-upload, detection, tracking, or risk-analysis pipeline yet. Database migrations now create the initial schema, while authenticated video storage and incident workflows remain unimplemented.
 
 ---
 
@@ -102,7 +102,7 @@ Follow these steps to run the backend API and the early frontend dashboard local
 
 - Python 3.10 or later
 - Git
-- PostgreSQL (needed when database-backed features are wired in)
+- PostgreSQL (required by the API health check and database migrations)
 
 ### 1. Clone the repository
 
@@ -156,11 +156,21 @@ Edit `.env` and set your local PostgreSQL connection string:
 DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/shadow_db
 ```
 
-Replace `YOUR_PASSWORD` with your PostgreSQL password and create the `shadow_db` database before using database-backed features.
+Replace `YOUR_PASSWORD` with your PostgreSQL password and create the `shadow_db` database. The API health endpoint checks database connectivity.
 
 > Keep your real `.env` file private. Never commit passwords, API keys, or other secrets. The repository's `.gitignore` excludes `.env`.
 
-### 5. Run the API
+### 5. Apply database migrations
+
+From the `backend` directory, create or update the schema:
+
+```bash
+alembic upgrade head
+```
+
+The initial migration creates the `detections` table. Future schema changes should be added as new migration revisions.
+
+### 6. Run the API
 
 From the `backend` directory:
 
@@ -174,9 +184,9 @@ The local API will be available at:
 |---|---|
 | API root | http://127.0.0.1:8000/ |
 | Interactive Swagger docs | http://127.0.0.1:8000/docs |
-| Health check | http://127.0.0.1:8000/health |
+| Health check (includes database connectivity) | http://127.0.0.1:8000/health |
 
-The current health-check scaffold does not yet run video analysis.
+The health check verifies PostgreSQL connectivity. It does not run video analysis.
 
 ### Run the frontend dashboard
 
@@ -214,6 +224,10 @@ SHADOW/
 ├── backend/
 │   ├── .env.example
 │   ├── requirements.txt
+│   ├── alembic.ini
+│   ├── migrations/
+│   │   ├── env.py
+│   │   └── versions/
 │   └── app/
 │       ├── __init__.py
 │       ├── database.py
@@ -241,7 +255,7 @@ SHADOW/
 - [x] Initialise the FastAPI backend
 - [x] Add the initial SQLAlchemy detection model
 - [x] Configure database credentials through environment variables
-- [ ] Add PostgreSQL connectivity checks and database migrations
+- [x] Add PostgreSQL connectivity checks and initial database migration
 - [ ] Build secure video-upload and file-validation endpoints
 - [ ] Integrate YOLO person detection
 - [ ] Integrate ByteTrack / DeepSORT object tracking
