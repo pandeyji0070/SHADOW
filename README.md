@@ -87,9 +87,10 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | Activity-pattern analysis | ⬜ Planned |
 | React dashboard interface | ✅ Initial UI preview (sample data) |
 | Backend CI, PostgreSQL migration and health check | ✅ Configured |
+| Backend route tests (home and database health) | ✅ Configured |
 | Python dependency audit | ✅ Configured |
 | Live incident data and review actions | ⬜ Planned |
-| Dedicated automated tests and deployment | ⬜ Pending |
+| Deployment configuration | ⬜ Pending |
 
 **Current limitation:** There is no working video-upload, detection, tracking, or risk-analysis pipeline yet. Database migrations now create the initial schema, while authenticated video storage and incident workflows remain unimplemented.
 
@@ -266,7 +267,8 @@ SHADOW/
 - [ ] Connect live incident data and video-upload APIs
 - [x] Add backend CI for dependency installation, syntax compilation and health endpoint smoke checks
 - [x] Add Python dependency vulnerability auditing
-- [ ] Add dedicated automated tests and deployment configuration
+- [x] Add backend route tests to CI for home and database health checks
+- [ ] Add deployment configuration
 
 ## 🔐 Responsible AI, safety and privacy
 
