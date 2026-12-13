@@ -244,6 +244,8 @@ SHADOW/
 │   ├── shadow-banner.svg
 │   └── shadow-architecture.svg
 ├── backend/
+│   ├── .dockerignore
+│   ├── Dockerfile
 │   ├── .env.example
 │   ├── requirements.txt
 │   ├── alembic.ini
@@ -289,7 +291,9 @@ SHADOW/
 - [x] Add Python dependency vulnerability auditing
 - [x] Add backend route tests to CI for home and database health checks
 - [x] Add a GitHub Pages workflow for the static frontend
-- [x] Enable GitHub Pages and publish the static frontend\n- [x] Add a container build and explicit CORS configuration for the API\n- [ ] Deploy the API with PostgreSQL and connect the frontend
+- [x] Enable GitHub Pages and publish the static frontend
+- [x] Add a container build and explicit CORS configuration for the API
+- [ ] Deploy the API with PostgreSQL and connect the frontend
 
 ## 🔐 Responsible AI, safety and privacy
 
