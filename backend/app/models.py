@@ -10,5 +10,5 @@ class Detection(Base):
     filename = Column(String(255), nullable=False)
     detection_type = Column(String(100), nullable=False)
     result = Column(Text, nullable=True)
-    status = Column(String(50), default="pending")
+    status = Column(String(50), nullable=False, default="pending", server_default="pending")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
