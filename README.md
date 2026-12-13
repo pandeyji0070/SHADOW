@@ -92,6 +92,7 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | Live incident data and review actions | ⬜ Planned |
 | GitHub Pages frontend | ✅ Published (manual redeployment) |
 | API container and configurable CORS | ✅ Ready to deploy |
+| Render free-service blueprint and Neon database instructions | ✅ Prepared (service provisioning required) |
 
 **Current limitation:** The API is not deployed and currently exposes only basic project and health routes. There is no working video-upload, detection, tracking, incident storage, or risk-analysis pipeline. Database migrations create only the initial schema.
 
@@ -215,14 +216,17 @@ The dashboard currently contains sample/illustrative metrics and incident rows. 
 
 Deployment is manual, so merging code alone does not publish new builds. The public site is a static demo with illustrative data; video selection stays in the browser and there is no live incident API.
 
-### Connect a deployed API
+### Deploy the API with Render and Neon
 
-The backend Dockerfile is in `backend/Dockerfile`. To connect it to the frontend:
+A ready-to-import blueprint is in `render.yaml`. It pins the API to Render's free web-service plan, sets the GitHub Pages CORS origin, and asks for the database URL as an external secret. It does not create a paid database.
 
-1. Deploy the API container with a PostgreSQL database. Store `DATABASE_URL` as a secret in the hosting platform and run `alembic upgrade head` as a release step before serving traffic.
-2. Set the backend environment variable `CORS_ORIGINS` to `https://pandeyji0070.github.io` (the site origin, with no `/SHADOW` path). Local development defaults to `http://localhost:5173` and `http://127.0.0.1:5173`.
-3. In GitHub **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_BASE_URL` with the deployed API base URL, for example `https://api.example.com` (no trailing slash).
-4. Run **Deploy SHADOW web app** from Actions again. The build injects that URL, and the dashboard health indicator checks the API's `/health` route.
+1. Create a PostgreSQL project in Neon and copy its connection string. Keep the string private; it contains database credentials.
+2. In Render, choose **New → Blueprint**, connect the SHADOW repository, and deploy using `render.yaml`. Choose the **Free** plan if the UI asks; do not select any paid option.
+3. When prompted, paste the Neon connection string into the `DATABASE_URL` secret field in Render. The container runs `alembic upgrade head` before starting the API, and Render checks `/health`.
+4. After deployment, copy the Render service's HTTPS URL. In GitHub **Settings → Secrets and variables → Actions → Variables**, set `VITE_API_BASE_URL` to that URL (without a trailing slash).
+5. Run **Deploy SHADOW web app** from Actions to publish the frontend with its API URL. Confirm the dashboard reports the API as healthy.
+
+Render's free web services spin down when idle and can take about a minute to wake up. Its free Postgres databases expire after 30 days, so use Neon for the database instead. Free hosting is suitable for a preview, not a production safety service. Never put the Neon connection string in GitHub or the repository.
 
 The current API only has `/`, `/health`, and `/api/info`. A healthy connection does not enable video analysis, detections, incident records, or review actions.
 
@@ -271,7 +275,8 @@ SHADOW/
 │       └── main.jsx
 ├── .gitignore
 ├── LICENSE
-└── README.md
+├── README.md
+└── render.yaml
 ```
 
 ## 🗺️ Development roadmap
