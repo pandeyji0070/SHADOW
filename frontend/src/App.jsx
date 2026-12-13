@@ -129,6 +129,7 @@ function ActivityChart() {
 function StatusPanel({ apiStatus, lastChecked, onCheck }) {
   const isOnline = apiStatus === "online";
   const isChecking = apiStatus === "checking";
+  const isUnconfigured = apiStatus === "unconfigured";
   return (
     <div className="glass-panel rounded-2xl p-5">
       <PanelHeading title="System health" subtitle="Connection to the current FastAPI service" action={<button onClick={onCheck} className="rounded-lg border border-slate-700/80 p-2 text-slate-400 transition hover:border-violet-400/40 hover:text-white" title="Refresh API status"><RefreshCw size={14} className={isChecking ? "animate-spin" : ""} /></button>} />
@@ -140,21 +141,21 @@ function StatusPanel({ apiStatus, lastChecked, onCheck }) {
           </div>
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              API {isOnline ? "Connected" : isChecking ? "Checking…" : "Unavailable"}
-              <StatusDot status={isOnline ? "online" : isChecking ? "checking" : "offline"} />
+              API {isOnline ? "Connected" : isChecking ? "Checking…" : isUnconfigured ? "Not configured" : "Unavailable"}
+              <StatusDot status={isOnline ? "online" : isChecking ? "checking" : isUnconfigured ? "neutral" : "offline"} />
             </div>
             <div className="mt-1 text-[11px] text-slate-500">GET /health</div>
           </div>
         </div>
         <span className={cx("rounded-full px-2 py-1 text-[10px] font-bold uppercase", isOnline ? "bg-emerald-400/10 text-emerald-300" : "bg-slate-700/70 text-slate-400")}>
-          {isOnline ? "Online" : isChecking ? "Pending" : "Offline"}
+          {isOnline ? "Online" : isChecking ? "Pending" : isUnconfigured ? "Not configured" : "Offline"}
         </span>
       </div>
       <div className="mt-3 flex items-center justify-between text-[10px] text-slate-500">
         <span>Last checked</span><span>{lastChecked || "Not checked yet"}</span>
       </div>
       <p className="mt-4 rounded-lg border border-violet-300/10 bg-violet-400/[.04] p-3 text-[11px] leading-5 text-slate-400">
-        This checks the existing API health route only. Video processing and detection services are not connected yet.
+        {isUnconfigured ? "No API endpoint is configured for this static web app. Demo screens remain available; no live incident or video data is connected." : "This checks the existing API health route only. Video processing and detection services are not connected yet."}
       </p>
     </div>
   );
@@ -379,7 +380,7 @@ function IncidentsPage() {
 }
 
 function SettingsPage({ apiStatus, lastChecked, onCheck }) {
-  const apiBase = import.meta.env.VITE_API_BASE_URL || "Same-origin / Vite proxy";
+  const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? "Not configured" : "Same-origin / Vite proxy");
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Workspace / Configuration" title="Settings" description="Development configuration and platform information for this dashboard preview." />
@@ -388,7 +389,7 @@ function SettingsPage({ apiStatus, lastChecked, onCheck }) {
         <div className="glass-panel rounded-2xl p-5">
           <PanelHeading title="API configuration" subtitle="Current frontend connection target" />
           <div className="rounded-xl border border-slate-700/60 bg-slate-950/40 p-4"><div className="text-[10px] font-bold uppercase tracking-[.13em] text-slate-500">VITE_API_BASE_URL</div><div className="mt-2 break-all font-mono text-xs text-cyan-200">{apiBase}</div></div>
-          <p className="mt-3 text-[11px] leading-5 text-slate-500">For local development, Vite proxies /health and /api to the FastAPI server at 127.0.0.1:8000. Configure the API URL and production CORS policy before deploying the frontend separately.</p>
+          <p className="mt-3 text-[11px] leading-5 text-slate-500">{import.meta.env.PROD && !import.meta.env.VITE_API_BASE_URL ? "This GitHub Pages build is a static demo. Set VITE_API_BASE_URL to a deployed API URL and configure FastAPI CORS before connecting live data." : "For local development, Vite proxies /health and /api to the FastAPI server at 127.0.0.1:8000. Configure the API URL and production CORS policy before connecting a separately hosted frontend."}</p>
         </div>
         <div className="glass-panel rounded-2xl p-5 lg:col-span-2">
           <PanelHeading title="Privacy and responsible use" subtitle="Guiding principles for the SHADOW project" />
@@ -455,6 +456,11 @@ export default function App() {
   const apiBase = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 
   const checkBackend = useCallback(async () => {
+    if (!apiBase && import.meta.env.PROD) {
+      setApiStatus("unconfigured");
+      setLastChecked("Not configured");
+      return;
+    }
     setApiStatus("checking");
     try {
       const response = await fetch(`${apiBase}/health`, { headers: { Accept: "application/json" } });
@@ -507,7 +513,7 @@ export default function App() {
               <div className="min-w-0"><div className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-600">Workspace <span className="px-1 text-slate-700">/</span> <span className="text-slate-400">{pageTitles[activePage]}</span></div><div className="mt-1 truncate text-sm font-semibold text-slate-200">{pageTitles[activePage]}</div></div>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="hidden items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/70 px-3 py-2 sm:flex"><StatusDot status={apiStatus === "online" ? "online" : apiStatus === "checking" ? "checking" : "offline"} /><span className="text-[10px] font-semibold text-slate-400">API {apiStatus === "online" ? "online" : apiStatus === "checking" ? "checking" : "offline"}</span></div>
+              <div className="hidden items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/70 px-3 py-2 sm:flex"><StatusDot status={apiStatus === "online" ? "online" : apiStatus === "checking" ? "checking" : "offline"} /><span className="text-[10px] font-semibold text-slate-400">API {apiStatus === "online" ? "online" : apiStatus === "checking" ? "checking" : apiStatus === "unconfigured" ? "not configured" : "offline"}</span></div>
               <button onClick={() => showToast("No notifications are connected in this preview.")} className="relative rounded-xl border border-slate-700/80 p-2.5 text-slate-400 transition hover:text-white"><Bell size={16} /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-violet-400" /></button>
               <div className="hidden h-8 w-px bg-slate-800 sm:block" />
               <div className="flex items-center gap-2"><div className="grid h-8 w-8 place-items-center rounded-full border border-violet-300/20 bg-violet-400/10 text-[11px] font-bold text-violet-100">OP</div><div className="hidden sm:block"><div className="text-[11px] font-semibold text-slate-200">Operator</div><div className="text-[9px] text-slate-500">Preview account</div></div><ChevronDown size={13} className="hidden text-slate-600 sm:block" /></div>
