@@ -86,8 +86,9 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | ByteTrack / DeepSORT tracking | ⬜ Planned |
 | Activity-pattern analysis | ⬜ Planned |
 | React dashboard interface | ✅ Initial UI preview (sample data) |
+| Backend CI and health endpoint smoke check | ✅ Configured |
 | Live incident data and review actions | ⬜ Planned |
-| Automated tests and deployment | ⬜ Pending |
+| Automated tests, security checks and deployment | ⬜ Pending |
 
 **Current limitation:** There is no working video-upload, detection, tracking, or risk-analysis pipeline yet. Database table creation and migrations are also not wired into the application.
 
@@ -248,7 +249,8 @@ SHADOW/
 - [ ] Add human review and incident-management workflows
 - [x] Build the initial React + Tailwind dashboard UI preview
 - [ ] Connect live incident data and video-upload APIs
-- [ ] Add automated tests, security checks and deployment configuration
+- [x] Add backend CI for dependency installation, syntax compilation and health endpoint smoke checks
+- [ ] Add automated tests, dependency security checks and deployment configuration
 
 ## 🔐 Responsible AI, safety and privacy
 
