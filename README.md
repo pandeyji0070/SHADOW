@@ -90,9 +90,10 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | Backend route tests (home and database health) | ✅ Configured |
 | Python dependency audit | ✅ Configured |
 | Live incident data and review actions | ⬜ Planned |
-| GitHub Pages deployment workflow | ✅ Configured (Pages activation required) |
+| GitHub Pages frontend | ✅ Published (manual redeployment) |
+| API container and configurable CORS | ✅ Ready to deploy |
 
-**Current limitation:** There is no working video-upload, detection, tracking, or risk-analysis pipeline yet. Database migrations now create the initial schema, while authenticated video storage and incident workflows remain unimplemented.
+**Current limitation:** The API is not deployed and currently exposes only basic project and health routes. There is no working video-upload, detection, tracking, incident storage, or risk-analysis pipeline. Database migrations create only the initial schema.
 
 ---
 
@@ -210,9 +211,20 @@ The dashboard currently contains sample/illustrative metrics and incident rows. 
 
 1. In the repository, open **Settings → Pages** and set the build source to **GitHub Actions**.
 2. In the **Actions** tab, run **Deploy SHADOW web app** on `main` when you want to publish.
-3. GitHub Pages will publish the static frontend at `https://pandeyji0070.github.io/SHADOW/`.
+3. GitHub Pages serves the frontend at `https://pandeyji0070.github.io/SHADOW/`.
 
-Deployment is manual, so merging code alone does not publish the site. GitHub Pages makes this site publicly accessible. This is a static demo web app. It shows illustrative data and does not connect to a live video-analysis or incident API. The API indicator says **Not configured** until a deployed API URL is supplied as the `VITE_API_BASE_URL` Actions variable and the API permits the Pages origin through CORS.
+Deployment is manual, so merging code alone does not publish new builds. The public site is a static demo with illustrative data; video selection stays in the browser and there is no live incident API.
+
+### Connect a deployed API
+
+The backend Dockerfile is in `backend/Dockerfile`. To connect it to the frontend:
+
+1. Deploy the API container with a PostgreSQL database. Store `DATABASE_URL` as a secret in the hosting platform and run `alembic upgrade head` as a release step before serving traffic.
+2. Set the backend environment variable `CORS_ORIGINS` to `https://pandeyji0070.github.io` (the site origin, with no `/SHADOW` path). Local development defaults to `http://localhost:5173` and `http://127.0.0.1:5173`.
+3. In GitHub **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_BASE_URL` with the deployed API base URL, for example `https://api.example.com` (no trailing slash).
+4. Run **Deploy SHADOW web app** from Actions again. The build injects that URL, and the dashboard health indicator checks the API's `/health` route.
+
+The current API only has `/`, `/health`, and `/api/info`. A healthy connection does not enable video analysis, detections, incident records, or review actions.
 
 ## 🔌 Current API endpoints
 
@@ -277,7 +289,7 @@ SHADOW/
 - [x] Add Python dependency vulnerability auditing
 - [x] Add backend route tests to CI for home and database health checks
 - [x] Add a GitHub Pages workflow for the static frontend
-- [ ] Enable GitHub Pages and publish the web app
+- [x] Enable GitHub Pages and publish the static frontend\n- [x] Add a container build and explicit CORS configuration for the API\n- [ ] Deploy the API with PostgreSQL and connect the frontend
 
 ## 🔐 Responsible AI, safety and privacy
 
