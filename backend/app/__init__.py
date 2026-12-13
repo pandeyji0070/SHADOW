@@ -1,1 +1,1 @@
-Add app package initializer
+"""SHADOW backend application package."""
