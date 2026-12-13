@@ -16,6 +16,13 @@ if not DATABASE_URL:
         "and configure your PostgreSQL connection string."
     )
 
+# The app installs psycopg2-binary; select it explicitly because recent
+# SQLAlchemy versions may otherwise resolve postgresql:// to psycopg (v3).
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL.removeprefix("postgres://")
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL.removeprefix("postgresql://")
+
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
