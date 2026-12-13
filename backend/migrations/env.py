@@ -1,5 +1,4 @@
 from logging.config import fileConfig
-import os
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -16,8 +15,7 @@ target_metadata = Base.metadata
 
 
 def database_url() -> str:
-    value = os.getenv("DATABASE_URL") or DATABASE_URL
-    return value.replace("%", "%%")
+    return DATABASE_URL.replace("%", "%%")
 
 
 def run_migrations_offline() -> None:
