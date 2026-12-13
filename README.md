@@ -209,10 +209,10 @@ The dashboard currently contains sample/illustrative metrics and incident rows. 
 ### Publish the static web app with GitHub Pages
 
 1. In the repository, open **Settings → Pages** and set the build source to **GitHub Actions**.
-2. Merge a change to `main` that touches `frontend/` or `.github/workflows/deploy-pages.yml`, or run **Deploy SHADOW web app** from the Actions tab.
+2. In the **Actions** tab, run **Deploy SHADOW web app** on `main` when you want to publish.
 3. GitHub Pages will publish the static frontend at `https://pandeyji0070.github.io/SHADOW/`.
 
-This is a static demo web app. It shows illustrative data and does not connect to a live video-analysis or incident API. The API indicator says **Not configured** until a deployed API URL is supplied as the `VITE_API_BASE_URL` Actions variable and the API permits the Pages origin through CORS.
+Deployment is manual, so merging code alone does not publish the site. GitHub Pages makes this site publicly accessible. This is a static demo web app. It shows illustrative data and does not connect to a live video-analysis or incident API. The API indicator says **Not configured** until a deployed API URL is supplied as the `VITE_API_BASE_URL` Actions variable and the API permits the Pages origin through CORS.
 
 ## 🔌 Current API endpoints
 
