@@ -17,11 +17,27 @@ permissions:
 
 jobs:
   backend:
-    name: Install, compile, and smoke-check API
+    name: Migrate, compile, and smoke-check API
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shadow_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shadow_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
         working-directory: backend
+    env:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@localhost:5432/shadow_db
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -36,8 +52,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Apply database migrations
+        run: alembic upgrade head
+
       - name: Compile backend modules
-        run: python -m compileall -q app
+        run: python -m compileall -q app migrations
 
       - name: Smoke-check health endpoint
         run: |
@@ -46,7 +65,7 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:8000/health               | python -c "import json, sys; assert json.load(sys.stdin)['status'] == 'healthy'"; then
+            if curl --fail --silent http://127.0.0.1:8000/health               | python -c "import json, sys; response = json.load(sys.stdin); assert response['status'] == 'healthy' and response['database'] == 'connected'"; then
               exit 0
             fi
             sleep 1
