@@ -1,7 +1,10 @@
 import { defineConfig } from "vite";
+
+const base = process.env.GITHUB_ACTIONS === "true" ? "/SHADOW/" : "/";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
+  base,
   plugins: [react()],
   server: {
     proxy: {
