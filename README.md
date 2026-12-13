@@ -90,7 +90,7 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | Backend route tests (home and database health) | ✅ Configured |
 | Python dependency audit | ✅ Configured |
 | Live incident data and review actions | ⬜ Planned |
-| Deployment configuration | ⬜ Pending |
+| GitHub Pages deployment workflow | ✅ Configured (Pages activation required) |
 
 **Current limitation:** There is no working video-upload, detection, tracking, or risk-analysis pipeline yet. Database migrations now create the initial schema, while authenticated video storage and incident workflows remain unimplemented.
 
@@ -206,6 +206,14 @@ For the live API status indicator to work locally, keep the FastAPI server runni
 
 The dashboard currently contains sample/illustrative metrics and incident rows. Video selection is a browser-only preview; upload, YOLO inference, tracking, and incident persistence are not connected yet.
 
+### Publish the static web app with GitHub Pages
+
+1. In the repository, open **Settings → Pages** and set the build source to **GitHub Actions**.
+2. In the **Actions** tab, run **Deploy SHADOW web app** on `main` when you want to publish.
+3. GitHub Pages will publish the static frontend at `https://pandeyji0070.github.io/SHADOW/`.
+
+Deployment is manual, so merging code alone does not publish the site. GitHub Pages makes this site publicly accessible. This is a static demo web app. It shows illustrative data and does not connect to a live video-analysis or incident API. The API indicator says **Not configured** until a deployed API URL is supplied as the `VITE_API_BASE_URL` Actions variable and the API permits the Pages origin through CORS.
+
 ## 🔌 Current API endpoints
 
 | Method | Endpoint | Description |
@@ -268,7 +276,8 @@ SHADOW/
 - [x] Add backend CI for dependency installation, syntax compilation and health endpoint smoke checks
 - [x] Add Python dependency vulnerability auditing
 - [x] Add backend route tests to CI for home and database health checks
-- [ ] Add deployment configuration
+- [x] Add a GitHub Pages workflow for the static frontend
+- [ ] Enable GitHub Pages and publish the web app
 
 ## 🔐 Responsible AI, safety and privacy
 
