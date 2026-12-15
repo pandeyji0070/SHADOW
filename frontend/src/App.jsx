@@ -410,7 +410,7 @@ function SettingsPage({ apiStatus, databaseStatus, lastChecked, onCheck }) {
     <div className="space-y-5">
       <PageHeader eyebrow="Workspace / Configuration" title="Settings" description="Development configuration and platform information for this dashboard preview." />
       <div className="grid gap-4 lg:grid-cols-2">
-        <StatusPanel apiStatus={apiStatus} lastChecked={lastChecked} onCheck={onCheck} />
+        <StatusPanel apiStatus={apiStatus} databaseStatus={databaseStatus} lastChecked={lastChecked} onCheck={onCheck} />
         <div className="glass-panel rounded-2xl p-5">
           <PanelHeading title="API configuration" subtitle="Current frontend connection target" />
           <div className="rounded-xl border border-slate-700/60 bg-slate-950/40 p-4"><div className="text-[10px] font-bold uppercase tracking-[.13em] text-slate-500">VITE_API_BASE_URL</div><div className="mt-2 break-all font-mono text-xs text-cyan-200">{apiBase}</div></div>
