@@ -236,7 +236,8 @@ The API also exposes `POST /api/detections/analyze` for bounded video uploads an
 |---|---|---|
 | `GET` | `/` | Basic backend response |
 | `GET` | `/health` | Backend health status |
-| `GET` | `/api/info` | Project name, version and development status |\n| `POST` | `/api/detections/analyze` | Sample uploaded video and return YOLO person detections (25 MB maximum) |
+| `GET` | `/api/info` | Project name, version and development status |
+| `POST` | `/api/detections/analyze` | Sample uploaded video and return YOLO person detections (25 MB maximum) |
 
 Use the interactive [Swagger UI](http://127.0.0.1:8000/docs) after starting the server to inspect the available routes.
 
