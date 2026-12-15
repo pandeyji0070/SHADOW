@@ -106,7 +106,7 @@ Follow these steps to run the backend API and the early frontend dashboard local
 
 - Python 3.10 or later
 - Git
-- PostgreSQL (required by the API health check and database migrations)
+- PostgreSQL (needed for database readiness and schema migrations)
 
 ### 1. Clone the repository
 
@@ -160,7 +160,7 @@ Edit `.env` and set your local PostgreSQL connection string:
 DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/shadow_db
 ```
 
-Replace `YOUR_PASSWORD` with your PostgreSQL password and create the `shadow_db` database. The API health endpoint checks database connectivity.
+Replace `YOUR_PASSWORD` with your PostgreSQL password and create the `shadow_db` database. `/health/live` checks whether the API process is running; `/health` checks database readiness.
 
 > Keep your real `.env` file private. Never commit passwords, API keys, or other secrets. The repository's `.gitignore` excludes `.env`.
 
@@ -188,9 +188,10 @@ The local API will be available at:
 |---|---|
 | API root | http://127.0.0.1:8000/ |
 | Interactive Swagger docs | http://127.0.0.1:8000/docs |
-| Health check (includes database connectivity) | http://127.0.0.1:8000/health |
+| API liveness | http://127.0.0.1:8000/health/live |
+| Database readiness | http://127.0.0.1:8000/health |
 
-The health check verifies PostgreSQL connectivity. It does not run video analysis.
+`/health/live` does not require a database connection. `/health` verifies PostgreSQL connectivity and returns 503 while the database is unavailable. Neither endpoint runs video analysis.
 
 ### Run the frontend dashboard
 
@@ -222,20 +223,21 @@ A ready-to-import blueprint is in `render.yaml`. It pins the API to Render's fre
 
 1. Create a PostgreSQL project in Neon and copy its connection string. Keep the string private; it contains database credentials.
 2. In Render, choose **New → Blueprint**, connect the SHADOW repository, and deploy using `render.yaml`. Choose the **Free** plan if the UI asks; do not select any paid option.
-3. When prompted, paste the Neon connection string into the `DATABASE_URL` secret field in Render. The container runs `alembic upgrade head` before starting the API, and Render checks `/health`.
+3. When prompted, paste the Neon connection string into the `DATABASE_URL` secret field in Render. The container starts the API without connecting to PostgreSQL, and Render checks `/health/live`. Run `alembic upgrade head` as a separate Render one-off job after the database connection is working; a database authentication issue will not prevent the API process from starting.
 4. After deployment, copy the Render service's HTTPS URL. In GitHub **Settings → Secrets and variables → Actions → Variables**, set `VITE_API_BASE_URL` to that URL (without a trailing slash).
 5. Run **Deploy SHADOW web app** from Actions to publish the frontend with its API URL. Confirm the dashboard reports the API as healthy.
 
 Render's free web services spin down when idle and can take about a minute to wake up. Its free Postgres databases expire after 30 days, so use Neon for the database instead. Free hosting is suitable for a preview, not a production safety service. Never put the Neon connection string in GitHub or the repository.
 
-The API also exposes `POST /api/detections/analyze` for bounded video uploads and YOLO person detection. A configured model file is required; a healthy database connection alone does not enable inference.
+The API also exposes `POST /api/detections/analyze` for bounded video uploads and YOLO person detection. A configured model file is required; a healthy database connection alone does not enable inference. Render uses `/health/live` so a database outage does not mark the API process itself as failed. Database-dependent features remain unavailable until `/health` is healthy.
 
 ## 🔌 Current API endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/` | Basic backend response |
-| `GET` | `/health` | Backend health status |
+| `GET` | `/health/live` | API process liveness; does not require the database |
+| `GET` | `/health` | Database readiness; returns 503 if PostgreSQL is unavailable |
 | `GET` | `/api/info` | Project name, version and development status |
 | `POST` | `/api/detections/analyze` | Sample uploaded video and return YOLO person detections (25 MB maximum) |
 

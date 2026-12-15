@@ -24,9 +24,18 @@ def home():
     }
 
 
+@router.get("/health/live")
+def liveness_check():
+    """Report that the API process is running without requiring database access."""
+    return {
+        "status": "healthy",
+        "service": "SHADOW Backend",
+    }
+
+
 @router.get("/health")
 def health_check():
-    """Check both API liveness and PostgreSQL connectivity."""
+    """Check API readiness by verifying PostgreSQL connectivity."""
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
