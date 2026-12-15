@@ -126,7 +126,7 @@ function ActivityChart() {
   );
 }
 
-function StatusPanel({ apiStatus, lastChecked, onCheck }) {
+function StatusPanel({ apiStatus, databaseStatus, lastChecked, onCheck }) {
   const isOnline = apiStatus === "online";
   const isChecking = apiStatus === "checking";
   const isUnconfigured = apiStatus === "unconfigured";
@@ -144,7 +144,7 @@ function StatusPanel({ apiStatus, lastChecked, onCheck }) {
               API {isOnline ? "Connected" : isChecking ? "Checking…" : isUnconfigured ? "Not configured" : "Unavailable"}
               <StatusDot status={isOnline ? "online" : isChecking ? "checking" : isUnconfigured ? "neutral" : "offline"} />
             </div>
-            <div className="mt-1 text-[11px] text-slate-500">GET /health</div>
+            <div className="mt-1 text-[11px] text-slate-500">GET /health/live</div>
           </div>
         </div>
         <span className={cx("rounded-full px-2 py-1 text-[10px] font-bold uppercase", isOnline ? "bg-emerald-400/10 text-emerald-300" : "bg-slate-700/70 text-slate-400")}>
@@ -152,10 +152,13 @@ function StatusPanel({ apiStatus, lastChecked, onCheck }) {
         </span>
       </div>
       <div className="mt-3 flex items-center justify-between text-[10px] text-slate-500">
+        <span>Database readiness</span><span className={databaseStatus === "connected" ? "text-emerald-300" : databaseStatus === "unavailable" ? "text-amber-200" : ""}>{databaseStatus === "connected" ? "Connected" : databaseStatus === "unavailable" ? "Unavailable" : databaseStatus === "unconfigured" ? "Not configured" : databaseStatus === "checking" ? "Checking…" : "Unknown"}</span>
+      </div>
+      <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500">
         <span>Last checked</span><span>{lastChecked || "Not checked yet"}</span>
       </div>
       <p className="mt-4 rounded-lg border border-violet-300/10 bg-violet-400/[.04] p-3 text-[11px] leading-5 text-slate-400">
-        {isUnconfigured ? "No API endpoint is configured for this static web app. Demo screens remain available; no live incident or video data is connected." : "This checks the existing API health route only. Video processing and detection services are not connected yet."}
+        {isUnconfigured ? "No API endpoint is configured for this static web app. Demo screens remain available; no live incident or video data is connected." : databaseStatus === "unavailable" ? "The API process is responding, but PostgreSQL is unavailable. Database-backed features are not ready; YOLO inference can run separately when a model is configured." : "API liveness and database readiness are checked separately. Video inference also requires a compatible model file on the API host."}
       </p>
     </div>
   );
@@ -192,7 +195,7 @@ function IncidentTable({ incidents = DEMO_INCIDENTS, compact = false }) {
   );
 }
 
-function OverviewPage({ apiStatus, lastChecked, onCheck, onNavigate }) {
+function OverviewPage({ apiStatus, databaseStatus, lastChecked, onCheck, onNavigate }) {
   return (
     <div className="space-y-6">
       <div className="relative overflow-hidden rounded-3xl border border-violet-300/15 bg-gradient-to-br from-[#21183d] via-[#151a32] to-[#0f1b2b] p-6 sm:p-8">
@@ -232,7 +235,7 @@ function OverviewPage({ apiStatus, lastChecked, onCheck, onNavigate }) {
 
       <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
         <ActivityChart />
-        <StatusPanel apiStatus={apiStatus} lastChecked={lastChecked} onCheck={onCheck} />
+        <StatusPanel apiStatus={apiStatus} databaseStatus={databaseStatus} lastChecked={lastChecked} onCheck={onCheck} />
       </div>
 
       <div className="glass-panel rounded-2xl p-5">
@@ -401,7 +404,7 @@ function IncidentsPage() {
   );
 }
 
-function SettingsPage({ apiStatus, lastChecked, onCheck }) {
+function SettingsPage({ apiStatus, databaseStatus, lastChecked, onCheck }) {
   const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? "Not configured" : "Same-origin / Vite proxy");
   return (
     <div className="space-y-5">
@@ -471,6 +474,7 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [apiStatus, setApiStatus] = useState("checking");
+  const [databaseStatus, setDatabaseStatus] = useState("checking");
   const [lastChecked, setLastChecked] = useState("");
   const [toast, setToast] = useState("");
   const [searchValue, setSearchValue] = useState("");
@@ -480,18 +484,28 @@ export default function App() {
   const checkBackend = useCallback(async () => {
     if (!apiBase && import.meta.env.PROD) {
       setApiStatus("unconfigured");
+      setDatabaseStatus("unconfigured");
       setLastChecked("Not configured");
       return;
     }
     setApiStatus("checking");
+    setDatabaseStatus("checking");
     try {
-      const response = await fetch(`${apiBase}/health`, { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Health check failed");
+      const response = await fetch(`${apiBase}/health/live`, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("API liveness check failed");
       const data = await response.json();
-      if (data.status !== "healthy") throw new Error("Unexpected health response");
+      if (data.status !== "healthy") throw new Error("Unexpected liveness response");
       setApiStatus("online");
+      try {
+        const readiness = await fetch(`${apiBase}/health`, { headers: { Accept: "application/json" } });
+        const readinessData = await readiness.json();
+        setDatabaseStatus(readiness.ok && readinessData.database === "connected" ? "connected" : "unavailable");
+      } catch {
+        setDatabaseStatus("unavailable");
+      }
     } catch {
       setApiStatus("offline");
+      setDatabaseStatus("unknown");
     } finally {
       setLastChecked(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
     }
@@ -519,8 +533,8 @@ export default function App() {
       case "video": return <VideoPage selectedFile={selectedFile} setSelectedFile={setSelectedFile} showToast={showToast} apiBase={apiBase} />;
       case "detections": return <DetectionsPage />;
       case "incidents": return <IncidentsPage />;
-      case "settings": return <SettingsPage apiStatus={apiStatus} lastChecked={lastChecked} onCheck={checkBackend} />;
-      default: return <OverviewPage apiStatus={apiStatus} lastChecked={lastChecked} onCheck={checkBackend} onNavigate={setActivePage} />;
+      case "settings": return <SettingsPage apiStatus={apiStatus} databaseStatus={databaseStatus} lastChecked={lastChecked} onCheck={checkBackend} />;
+      default: return <OverviewPage apiStatus={apiStatus} databaseStatus={databaseStatus} lastChecked={lastChecked} onCheck={checkBackend} onNavigate={setActivePage} />;
     }
   };
 
