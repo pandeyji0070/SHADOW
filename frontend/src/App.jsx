@@ -268,9 +268,12 @@ function PageHeader({ eyebrow, title, description, right }) {
   );
 }
 
-function VideoPage({ selectedFile, setSelectedFile, showToast }) {
+function VideoPage({ selectedFile, setSelectedFile, showToast, apiBase }) {
   const inputRef = useRef(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
   useEffect(() => {
     if (!selectedFile) { setPreviewUrl(""); return; }
     const url = URL.createObjectURL(selectedFile);
@@ -281,46 +284,65 @@ function VideoPage({ selectedFile, setSelectedFile, showToast }) {
   const chooseFile = (file) => {
     if (!file) return;
     if (!file.type.startsWith("video/")) { showToast("Please choose a valid video file."); return; }
-    if (file.size > 500 * 1024 * 1024) { showToast("File is larger than the 500 MB preview limit."); return; }
-    setSelectedFile(file);
+    if (file.size > 25 * 1024 * 1024) { showToast("Video exceeds the 25 MB analysis limit."); return; }
+    setResult(null); setError(""); setSelectedFile(file);
+  };
+
+  const analyze = async () => {
+    if (!selectedFile || busy) return;
+    setBusy(true); setError(""); setResult(null);
+    try {
+      const body = new FormData();
+      body.append("file", selectedFile);
+      const response = await fetch(`${apiBase}/api/detections/analyze`, { method: "POST", body });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Video analysis failed.");
+      setResult(data);
+    } catch (err) {
+      setError(err.message || "Could not reach the analysis service.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Workspace / Video intake" title="Video analysis" description="Select a local clip to preview the planned intake experience. The current backend does not yet provide a video-upload or analysis endpoint." right={<span className="rounded-full border border-amber-300/20 bg-amber-300/[.07] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-amber-200">UI preview only</span>} />
+      <PageHeader eyebrow="Workspace / Video intake" title="Video analysis" description="Upload a short clip for sampled YOLO person detection. Outputs are for human review only." right={<span className="rounded-full border border-cyan-300/20 bg-cyan-300/[.07] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-cyan-200">YOLO preview</span>} />
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <div className="glass-panel rounded-2xl p-5">
-          <PanelHeading title="Upload a video" subtitle="Choose an MP4, MOV, or AVI file stored on your device" />
-          <input ref={inputRef} type="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/*" className="hidden" onChange={(event) => chooseFile(event.target.files?.[0])} />
+          <PanelHeading title="Upload a video" subtitle="MP4, MOV, AVI, or WebM · maximum 25 MB" />
+          <input ref={inputRef} type="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/webm" className="hidden" onChange={(event) => chooseFile(event.target.files?.[0])} />
           {!selectedFile ? (
             <button onClick={() => inputRef.current?.click()} className="grid min-h-64 w-full place-items-center rounded-2xl border border-dashed border-violet-300/30 bg-violet-400/[.035] p-6 text-center transition hover:border-violet-200/60 hover:bg-violet-400/[.07]">
-              <div><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-400/10 text-violet-200"><CloudUpload size={26} /></div><div className="mt-4 text-sm font-semibold text-white">Choose a video file</div><div className="mt-2 text-xs text-slate-500">Click to browse your device · Maximum 500 MB</div><div className="mt-4 flex justify-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500"><span className="rounded border border-slate-700 px-2 py-1">MP4</span><span className="rounded border border-slate-700 px-2 py-1">MOV</span><span className="rounded border border-slate-700 px-2 py-1">AVI</span></div></div>
+              <div><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-400/10 text-violet-200"><CloudUpload size={26} /></div><div className="mt-4 text-sm font-semibold text-white">Choose a video file</div><div className="mt-2 text-xs text-slate-500">Your selected clip is sent to the configured SHADOW API only when you start analysis.</div></div>
             </button>
           ) : (
             <div className="space-y-4">
-              <div className="overflow-hidden rounded-xl border border-slate-700 bg-black">
-                <video src={previewUrl} controls className="max-h-[360px] w-full bg-black" />
-              </div>
+              <div className="overflow-hidden rounded-xl border border-slate-700 bg-black"><video src={previewUrl} controls className="max-h-[360px] w-full bg-black" /></div>
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700/70 bg-slate-950/40 p-3">
-                <div className="flex min-w-0 items-center gap-3"><div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-400/10 text-violet-200"><FileVideo2 size={17} /></div><div className="min-w-0"><div className="truncate text-xs font-semibold text-slate-200">{selectedFile.name}</div><div className="mt-1 text-[10px] text-slate-500">{(selectedFile.size / (1024 * 1024)).toFixed(1)} MB · Local browser preview</div></div></div>
-                <button onClick={() => { setSelectedFile(null); if (inputRef.current) inputRef.current.value = ""; }} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white" title="Remove selected file"><X size={16} /></button>
+                <div className="flex min-w-0 items-center gap-3"><div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-400/10 text-violet-200"><FileVideo2 size={17} /></div><div className="min-w-0"><div className="truncate text-xs font-semibold text-slate-200">{selectedFile.name}</div><div className="mt-1 text-[10px] text-slate-500">{(selectedFile.size / (1024 * 1024)).toFixed(1)} MB</div></div></div>
+                <button onClick={() => { setSelectedFile(null); setResult(null); setError(""); if (inputRef.current) inputRef.current.value = ""; }} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white" title="Remove selected file"><X size={16} /></button>
               </div>
             </div>
           )}
           <div className="mt-4 flex flex-wrap gap-3">
-            <button disabled={!selectedFile} onClick={() => showToast("Video upload is not connected yet. Your file has only been previewed in this browser.")} className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-xs font-bold text-white opacity-50 disabled:cursor-not-allowed"> <Sparkles size={14} /> Start analysis <LockKeyhole size={12} /></button>
-            <button onClick={() => inputRef.current?.click()} className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:border-violet-300/40 hover:text-white">{selectedFile ? "Choose another file" : "Browse files"}</button>
+            <button disabled={!selectedFile || busy} onClick={analyze} className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><Sparkles size={14} /> {busy ? "Analyzing…" : "Start analysis"}</button>
+            <button onClick={() => inputRef.current?.click()} className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:border-violet-300/40 hover:text-white">Choose another file</button>
           </div>
-          <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-slate-500"><LockKeyhole size={13} className="mt-0.5 shrink-0 text-emerald-300" /> The selected file remains in your browser for preview. It is not uploaded or sent to a server.</p>
+          {error && <p role="alert" className="mt-4 rounded-xl border border-rose-300/20 bg-rose-400/[.06] p-3 text-xs text-rose-200">{error}</p>}
+          {result && <div className="mt-5 rounded-xl border border-emerald-300/20 bg-emerald-300/[.04] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-emerald-100"><span>Analysis complete</span><span>{result.frames_with_people} frames with detections / {result.frames_sampled} sampled</span></div>
+            <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">{result.detections.length ? result.detections.map((frame) => <div key={frame.time_seconds} className="rounded-lg bg-slate-950/50 p-3"><div className="mb-2 text-[10px] font-semibold text-slate-300">At {frame.time_seconds}s</div>{frame.detections.map((detection, index) => <div key={index} className="text-[10px] text-slate-400">Person · {(detection.confidence * 100).toFixed(1)}% · box ({detection.box.x}, {detection.box.y}, {detection.box.width}×{detection.box.height})</div>)}</div>) : <p className="text-xs text-slate-400">No person detections in sampled frames.</p>}</div>
+            <p className="mt-3 text-[10px] leading-4 text-slate-500">{result.notice}</p>
+          </div>}
+          <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-slate-500"><LockKeyhole size={13} className="mt-0.5 shrink-0 text-emerald-300" /> Video is processed in memory-backed temporary storage and deleted after the request. Only upload footage you are authorized to analyse.</p>
         </div>
         <div className="space-y-4">
           <div className="glass-panel rounded-2xl p-5">
-            <PanelHeading title="Analysis pipeline" subtitle="Planned processing stages" />
-            {["Secure upload and validation", "Frame extraction", "Person detection (YOLO)", "Object tracking", "Activity-pattern review"].map((step, index) => (
-              <div key={step} className="flex items-center gap-3 border-b border-slate-800/80 py-3 last:border-0"><div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-800 text-[10px] font-bold text-slate-400">{String(index + 1).padStart(2, "0")}</div><span className="flex-1 text-xs text-slate-300">{step}</span><span className="rounded-full bg-slate-800 px-2 py-1 text-[9px] font-semibold text-slate-500">Planned</span></div>
-            ))}
+            <PanelHeading title="Analysis pipeline" subtitle="CPU inference · one frame per second · capped at 120 sampled frames" />
+            {["Bounded video upload", "Frame sampling", "YOLO person detection", "Human review"].map((step, index) => <div key={step} className="flex items-center gap-3 border-b border-slate-800/80 py-3 last:border-0"><div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-800 text-[10px] font-bold text-slate-400">{String(index + 1).padStart(2, "0")}</div><span className="flex-1 text-xs text-slate-300">{step}</span><span className="rounded-full bg-emerald-300/10 px-2 py-1 text-[9px] font-semibold text-emerald-200">{index === 2 ? "ONNX" : "Ready"}</span></div>)}
           </div>
-          <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[.045] p-4"><div className="flex items-center gap-2 text-xs font-semibold text-amber-100"><AlertCircle size={15} /> Not connected to inference</div><p className="mt-2 text-[11px] leading-5 text-slate-400">YOLO, tracking, and the analysis engine must be implemented in the backend before this screen can submit a real job.</p></div>
+          <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[.045] p-4"><div className="flex items-center gap-2 text-xs font-semibold text-amber-100"><AlertCircle size={15} /> Model setup required</div><p className="mt-2 text-[11px] leading-5 text-slate-400">Configure SHADOW_YOLO_MODEL_PATH with a compatible YOLO ONNX file on the API host. SHADOW does not bundle or fetch model weights. This feature detects people only; it does not label intent, danger, or incidents.</p></div>
         </div>
       </div>
     </div>
@@ -494,7 +516,7 @@ export default function App() {
 
   const renderPage = () => {
     switch (activePage) {
-      case "video": return <VideoPage selectedFile={selectedFile} setSelectedFile={setSelectedFile} showToast={showToast} />;
+      case "video": return <VideoPage selectedFile={selectedFile} setSelectedFile={setSelectedFile} showToast={showToast} apiBase={apiBase} />;
       case "detections": return <DetectionsPage />;
       case "incidents": return <IncidentsPage />;
       case "settings": return <SettingsPage apiStatus={apiStatus} lastChecked={lastChecked} onCheck={checkBackend} />;
