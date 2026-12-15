@@ -70,7 +70,7 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | Object tracking | ByteTrack / DeepSORT | Maintain object tracks across frames |
 | Visualisation | Recharts | Display review and analysis data |
 
-*The repository now includes an early React dashboard UI preview. The computer-vision pipeline, database migrations, live incident data, and video-upload processing are not implemented yet.*
+*The repository includes a React dashboard and an optional YOLO ONNX person-detection endpoint. Tracking, activity-pattern analysis, incident persistence, and live incident data are not implemented.*
 
 ## 🚧 Current project status
 
@@ -81,8 +81,8 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | SQLAlchemy detection model | ✅ Basic model defined |
 | Environment-based database configuration | ✅ Added |
 | PostgreSQL health connectivity and initial Alembic migration | ✅ Implemented |
-| Video upload and validation | ⬜ Planned |
-| YOLO person detection | ⬜ Planned |
+| Video upload and validation | ✅ Implemented (25 MB limit; temporary files removed after processing) |
+| YOLO person detection | ✅ Implemented (optional ONNX CPU inference; model path required) |
 | ByteTrack / DeepSORT tracking | ⬜ Planned |
 | Activity-pattern analysis | ⬜ Planned |
 | React dashboard interface | ✅ Initial UI preview (sample data) |
@@ -94,7 +94,7 @@ The following diagram shows the **planned workflow**, not a currently operationa
 | API container and configurable CORS | ✅ Ready to deploy |
 | Render free-service blueprint and Neon database instructions | ✅ Prepared (service provisioning required) |
 
-**Current limitation:** The API is not deployed and currently exposes only basic project and health routes. There is no working video-upload, detection, tracking, incident storage, or risk-analysis pipeline. Database migrations create only the initial schema.
+**Current limitation:** Video detection requires a compatible YOLO ONNX model file configured on the API host. SHADOW does not bundle or download model weights. Tracking, incident storage, and activity/risk analysis are not implemented. Database migrations create only the initial schema.
 
 ---
 
@@ -206,7 +206,7 @@ Open the local Vite address shown in the terminal (normally [http://localhost:51
 
 For the live API status indicator to work locally, keep the FastAPI server running on `http://127.0.0.1:8000`. The Vite development proxy forwards the `/health` request to that backend.
 
-The dashboard currently contains sample/illustrative metrics and incident rows. Video selection is a browser-only preview; upload, YOLO inference, tracking, and incident persistence are not connected yet.
+The dashboard still contains illustrative metrics and incident rows. Its Video Analysis page uploads a selected clip to `POST /api/detections/analyze`; the API samples up to 120 frames (one per second), runs person detection, returns bounding boxes/confidence, and deletes its temporary upload file. This endpoint requires a compatible ONNX model at `SHADOW_YOLO_MODEL_PATH`.
 
 ### Publish the static web app with GitHub Pages
 
@@ -228,7 +228,7 @@ A ready-to-import blueprint is in `render.yaml`. It pins the API to Render's fre
 
 Render's free web services spin down when idle and can take about a minute to wake up. Its free Postgres databases expire after 30 days, so use Neon for the database instead. Free hosting is suitable for a preview, not a production safety service. Never put the Neon connection string in GitHub or the repository.
 
-The current API only has `/`, `/health`, and `/api/info`. A healthy connection does not enable video analysis, detections, incident records, or review actions.
+The API also exposes `POST /api/detections/analyze` for bounded video uploads and YOLO person detection. A configured model file is required; a healthy database connection alone does not enable inference.
 
 ## 🔌 Current API endpoints
 
@@ -236,7 +236,7 @@ The current API only has `/`, `/health`, and `/api/info`. A healthy connection d
 |---|---|---|
 | `GET` | `/` | Basic backend response |
 | `GET` | `/health` | Backend health status |
-| `GET` | `/api/info` | Project name, version and development status |
+| `GET` | `/api/info` | Project name, version and development status |\n| `POST` | `/api/detections/analyze` | Sample uploaded video and return YOLO person detections (25 MB maximum) |
 
 Use the interactive [Swagger UI](http://127.0.0.1:8000/docs) after starting the server to inspect the available routes.
 
@@ -285,8 +285,8 @@ SHADOW/
 - [x] Add the initial SQLAlchemy detection model
 - [x] Configure database credentials through environment variables
 - [x] Add PostgreSQL connectivity checks and initial database migration
-- [ ] Build secure video-upload and file-validation endpoints
-- [ ] Integrate YOLO person detection
+- [x] Build bounded video-upload and file-validation endpoint
+- [x] Integrate optional ONNX YOLO person detection
 - [ ] Integrate ByteTrack / DeepSORT object tracking
 - [ ] Design explainable activity-pattern analysis
 - [ ] Add human review and incident-management workflows
@@ -336,3 +336,18 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 [Repository](https://github.com/pandeyji0070/SHADOW) · [Issues](https://github.com/pandeyji0070/SHADOW/issues)
 
 </div>
+
+
+### Configure YOLO person detection
+
+SHADOW runs ONNX Runtime on CPU and expects an ONNX detector with a common YOLOv5/YOLOv8 output layout, including a person class at class index 0. Obtain and use model weights only under terms that fit your intended deployment. SHADOW does not redistribute model weights.
+
+Set this variable on the backend host (Render: service → Environment):
+
+```env
+SHADOW_YOLO_MODEL_PATH=/opt/models/yolo-person.onnx
+```
+
+The file must exist in the running container or be mounted there; the repository Docker image does not include the model. The upload endpoint accepts MP4, MOV, AVI, or WebM up to 25 MB, samples at most 120 frames, and returns person bounding boxes with confidence scores. It does not infer intent, danger, or incidents. Treat results as imperfect signals for human review, and only upload footage you are authorized to process.
+
+The endpoint is documented in Swagger at `/docs` as `POST /api/detections/analyze`. For a static frontend, set `VITE_API_BASE_URL` to the API origin and include that frontend origin in `CORS_ORIGINS`; configure both before publishing the frontend.
