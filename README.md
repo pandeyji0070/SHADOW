@@ -188,7 +188,8 @@ The local API will be available at:
 |---|---|
 | API root | http://127.0.0.1:8000/ |
 | Interactive Swagger docs | http://127.0.0.1:8000/docs |
-| API liveness | http://127.0.0.1:8000/health/live |\n| Database readiness | http://127.0.0.1:8000/health |
+| API liveness | http://127.0.0.1:8000/health/live |
+| Database readiness | http://127.0.0.1:8000/health |
 
 `/health/live` does not require a database connection. `/health` verifies PostgreSQL connectivity and returns 503 while the database is unavailable. Neither endpoint runs video analysis.
 
@@ -235,7 +236,8 @@ The API also exposes `POST /api/detections/analyze` for bounded video uploads an
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/` | Basic backend response |
-| `GET` | `/health/live` | API process liveness; does not require the database |\n| `GET` | `/health` | Database readiness; returns 503 if PostgreSQL is unavailable |
+| `GET` | `/health/live` | API process liveness; does not require the database |
+| `GET` | `/health` | Database readiness; returns 503 if PostgreSQL is unavailable |
 | `GET` | `/api/info` | Project name, version and development status |
 | `POST` | `/api/detections/analyze` | Sample uploaded video and return YOLO person detections (25 MB maximum) |
 
